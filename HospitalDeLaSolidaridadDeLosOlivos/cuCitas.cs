@@ -15,6 +15,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         List<CitaMedica> citas = ConexionBDManager.ObtenerInstancia().Citas;
         List<Paciente> pacientes = ConexionBDManager.ObtenerInstancia().Pacientes;
         List<PersonalSalud> personal = ConexionBDManager.ObtenerInstancia().Personal;
+        HospitalService servicio = new HospitalService();
         public cuCitas()
         {
             InitializeComponent();
@@ -100,22 +101,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             throw new ArgumentException("No se encontró la cita seleccionada.");
         }
 
-        private bool ExisteChoque(PersonalSalud medico, DateTime fecha, string idIgnorar)
-        {
-            foreach (CitaMedica c in citas)
-            {
-                if (c.IdCita != idIgnorar
-                    && c.Estado != "Cancelada"
-                    && c.Medico.IdPersona == medico.IdPersona
-                    && c.FechaHora == fecha)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-
         // EVENTOS
         private void cmbCita_Filtro_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -145,12 +130,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     cmbCita_Tipo.Text, $"CT-{n:0000}", paciente, medico,
                     dtpCita_FechaHora.Value, txtCita_Motivo.Text);
 
-                if (ExisteChoque(medico, cita.FechaHora, cita.IdCita))
-                {
-                    throw new ArgumentException("El profesional ya tiene una cita en ese horario.");
-                }
-
-                citas.Add(cita);
+                servicio.RegistrarCita(cita);
                 ActualizarTabla();
 
                 txtCita_Motivo.Clear();
@@ -160,6 +140,10 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 dtpCita_FechaHora.Value = DateTime.Today.AddDays(1).AddHours(9);
             }
             catch (ArgumentException ex)
+            {
+                Aviso(ex.Message, MessageBoxIcon.Warning);
+            }
+            catch (InvalidOperationException ex)
             {
                 Aviso(ex.Message, MessageBoxIcon.Warning);
             }
@@ -174,12 +158,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 CitaMedica cita = ObtenerCitaSeleccionada();
-                DateTime nueva = CitaMedica.NormalizarFecha(dtpCita_FechaHora.Value);
-                if (ExisteChoque(cita.Medico, nueva, cita.IdCita))
-                {
-                    throw new ArgumentException("El profesional ya tiene una cita en ese horario.");
-                }
-                cita.Reprogramar(nueva);
+                servicio.ReprogramarCita(cita, dtpCita_FechaHora.Value);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)
@@ -187,6 +166,10 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 Aviso("Seleccione una cita de la tabla.", MessageBoxIcon.Information);
             }
             catch (ArgumentException ex)
+            {
+                Aviso(ex.Message, MessageBoxIcon.Warning);
+            }
+            catch (InvalidOperationException ex)
             {
                 Aviso(ex.Message, MessageBoxIcon.Warning);
             }

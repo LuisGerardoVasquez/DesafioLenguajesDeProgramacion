@@ -42,6 +42,7 @@
             this.cmbPaciente_Sangre = new System.Windows.Forms.ComboBox();
             this.lblSangre = new System.Windows.Forms.Label();
             this.lblFechaDeNacimiento = new System.Windows.Forms.Label();
+            this.txtPaciente_Buscar = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPacientes)).BeginInit();
             this.SuspendLayout();
             // 
@@ -184,6 +185,17 @@
             this.lblFechaDeNacimiento.Text = "Fecha de Nacimiento";
             this.lblFechaDeNacimiento.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
+            // txtPaciente_Buscar
+            // 
+            this.txtPaciente_Buscar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtPaciente_Buscar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtPaciente_Buscar.Font = new System.Drawing.Font("Arial", 10F);
+            this.txtPaciente_Buscar.Location = new System.Drawing.Point(494, 246);
+            this.txtPaciente_Buscar.Name = "txtPaciente_Buscar";
+            this.txtPaciente_Buscar.Size = new System.Drawing.Size(172, 27);
+            this.txtPaciente_Buscar.TabIndex = 1;
+            this.txtPaciente_Buscar.TextChanged += new System.EventHandler(this.txtPaciente_Buscar_TextChanged);
+            // 
             // cuPacientes
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -193,6 +205,7 @@
             this.Controls.Add(this.dgvPacientes);
             this.Controls.Add(this.btnPacientes_Eliminar);
             this.Controls.Add(this.btnPacientes_Guardar);
+            this.Controls.Add(this.txtPaciente_Buscar);
             this.Controls.Add(this.txtPaciente_Telefono);
             this.Controls.Add(this.txtPaciente_DNI);
             this.Controls.Add(this.txtPaciente_Nombre);
@@ -226,5 +239,6 @@
         private System.Windows.Forms.ComboBox cmbPaciente_Sangre;
         private System.Windows.Forms.Label lblSangre;
         private System.Windows.Forms.Label lblFechaDeNacimiento;
+        private System.Windows.Forms.TextBox txtPaciente_Buscar;
     }
 }

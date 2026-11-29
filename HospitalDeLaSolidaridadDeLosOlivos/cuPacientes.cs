@@ -13,6 +13,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     public partial class cuPacientes : UserControl
     {
         List<Paciente> pacientes = ConexionBDManager.ObtenerInstancia().Pacientes;
+        HospitalService servicio = new HospitalService();
 
         public cuPacientes()
         {
@@ -48,7 +49,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             dgvPacientes.Columns.Add("nacimiento", "Nacimiento");
             dgvPacientes.Columns.Add("sangre", "Sangre");
 
-            foreach (Paciente p in pacientes)
+            foreach (Paciente p in servicio.BuscarPacientes(txtPaciente_Buscar.Text))
             {
                 dgvPacientes.Rows.Add(
                     p.IdPersona, p.NumeroHistoriaClinica, p.Nombre,
@@ -72,11 +73,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     dtpPaciente_Nacimiento.Value,
                     cmbPaciente_Sangre.Text);
 
-                if (pacientes.Any(x => x.DniHash == p.DniHash))
-                {
-                    throw new ArgumentException("Ya existe un paciente con ese DNI.");
-                }
-                pacientes.Add(p);
+                servicio.RegistrarPaciente(p);
                 ActualizarTabla();
 
                 txtPaciente_Nombre.Clear();
@@ -87,7 +84,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(ex.Message, "Dato inválido",
+                MessageBox.Show(ex.Message, "No se pudo registrar",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -97,7 +94,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 string id = dgvPacientes.SelectedRows[0].Cells[0].Value.ToString();
-                pacientes.RemoveAll(p => p.IdPersona == id);
+                servicio.EliminarPaciente(id);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)
@@ -108,6 +105,16 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(ex.Message, "No se puede eliminar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void txtPaciente_Buscar_TextChanged(object sender, EventArgs e)
+        {
+            ActualizarTabla();
         }
     }
 }

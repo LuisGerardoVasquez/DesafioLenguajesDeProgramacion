@@ -83,7 +83,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 CitaFactory.CrearCita("Presencial",   "CT-0008", Pacientes[7], Personal[2], DateTime.Today.AddDays(4).AddHours(8),  "Control de enfermería")
             };
 
-            // Datos iniciales
+            // Datos iniciales en Atención
             AtencionMedica at1 = new AtencionMedica("AT-0001", "Rinofaringitis aguda", "Reposo e hidratación", DateTime.Today.AddDays(-30));
             at1.GenerarReceta(Medicamentos[0], 2);
             Pacientes[0].AgregarAtencion(at1);
@@ -96,7 +96,8 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
 
             Pacientes[2].AgregarAtencion(new AtencionMedica("AT-0004", "Control prenatal", "Suplemento vitamínico", DateTime.Today.AddDays(-7)));
             Pacientes[3].AgregarAtencion(new AtencionMedica("AT-0005", "Estrés laboral", "Seguimiento psicológico", DateTime.Today.AddDays(-15)));
-
+            
+            // Se crea la instancia de Hospital
             Hospital = new Hospital("HS-0001", "Hospital de la Solidaridad de Los Olivos", "Los Olivos, Lima", Personal);
         }
 

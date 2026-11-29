@@ -14,6 +14,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     public partial class cuPersonal : UserControl
     {
         List<PersonalSalud> personal = ConexionBDManager.ObtenerInstancia().Personal;
+        HospitalService servicio = new HospitalService();
         public cuPersonal()
         {
             InitializeComponent();
@@ -68,15 +69,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     txtPersonal_CMP.Text,
                     cmbPersonal_Especialidad.Text);
 
-                foreach (PersonalSalud ps in personal)
-                {
-                    if (ps.DniHash == p.DniHash)
-                    {
-                        throw new ArgumentException("Ya existe personal con ese DNI.");
-                    }
-                }
-
-                personal.Add(p);
+                servicio.RegistrarPersonal(p);
                 ActualizarTabla();
 
                 txtPersonal_Nombre.Clear();
@@ -93,6 +86,11 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo registrar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (Exception)
             {
                 MessageBox.Show(
@@ -108,13 +106,18 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 string id = dgvPersonal.SelectedRows[0].Cells[0].Value.ToString();
-                personal.RemoveAll(p => p.IdPersona == id);
+                servicio.EliminarPersonal(id);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)
             {
                 MessageBox.Show("Seleccione un profesional de la tabla.", "Selección inválida",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(ex.Message, "No se puede eliminar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }
