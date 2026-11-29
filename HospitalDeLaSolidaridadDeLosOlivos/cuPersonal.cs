@@ -70,7 +70,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
 
                 foreach (PersonalSalud ps in personal)
                 {
-                    if (ps.Dni == p.Dni)
+                    if (ps.DniHash == p.DniHash)
                     {
                         throw new ArgumentException("Ya existe personal con ese DNI.");
                     }

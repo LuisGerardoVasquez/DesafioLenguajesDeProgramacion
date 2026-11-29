@@ -72,7 +72,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     dtpPaciente_Nacimiento.Value,
                     cmbPaciente_Sangre.Text);
 
-                if (pacientes.Any(x => x.Dni == p.Dni))
+                if (pacientes.Any(x => x.DniHash == p.DniHash))
                 {
                     throw new ArgumentException("Ya existe un paciente con ese DNI.");
                 }
