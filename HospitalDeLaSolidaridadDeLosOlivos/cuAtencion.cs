@@ -124,7 +124,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     txtAtencion_Tratamiento.Text,
                     DateTime.Now);
 
-                paciente.AgregarAtencion(atencion);
+                ConexionBDManager.ObtenerInstancia().Hospital.RegistrarAtencion(paciente, atencion);
                 ActualizarTabla();
                 txtAtencion_Diagnostico.Clear();
                 txtAtencion_Tratamiento.Clear();

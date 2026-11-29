@@ -13,6 +13,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         private static readonly object _lock = new object();
 
         // PROPIEDADES
+        public Hospital Hospital { get; private set; }
         public string RutaBaseDatos { get; set; }
         public List<Paciente> Pacientes { get; private set; }
         public List<PersonalSalud> Personal { get; private set; }
@@ -95,6 +96,8 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
 
             Pacientes[2].AgregarAtencion(new AtencionMedica("AT-0004", "Control prenatal", "Suplemento vitamínico", DateTime.Today.AddDays(-7)));
             Pacientes[3].AgregarAtencion(new AtencionMedica("AT-0005", "Estrés laboral", "Seguimiento psicológico", DateTime.Today.AddDays(-15)));
+
+            Hospital = new Hospital("HS-0001", "Hospital de la Solidaridad de Los Olivos", "Los Olivos, Lima", Personal);
         }
 
         // METODOS
