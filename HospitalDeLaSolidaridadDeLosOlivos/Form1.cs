@@ -92,5 +92,11 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             }
             base.OnFormClosing(e);
         }
+
+        private void btnReportes_Click(object sender, EventArgs e)
+        {
+            BotonMenuSeleccionado(btnReportes);
+            CargarModulo(new cuReportes());
+        }
     }
 }

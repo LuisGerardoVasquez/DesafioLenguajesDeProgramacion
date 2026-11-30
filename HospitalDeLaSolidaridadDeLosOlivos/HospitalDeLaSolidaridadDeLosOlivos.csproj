@@ -82,6 +82,12 @@
     <Compile Include="cuPersonal.Designer.cs">
       <DependentUpon>cuPersonal.cs</DependentUpon>
     </Compile>
+    <Compile Include="cuReportes.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="cuReportes.Designer.cs">
+      <DependentUpon>cuReportes.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -111,6 +117,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="cuPersonal.resx">
       <DependentUpon>cuPersonal.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="cuReportes.resx">
+      <DependentUpon>cuReportes.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>

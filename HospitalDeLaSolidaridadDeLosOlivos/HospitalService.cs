@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -10,13 +11,25 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     {
         private readonly List<Paciente> pacientes;
         private readonly List<PersonalSalud> personal;
+        private readonly List<Medicamento> medicamentos;
         private readonly List<CitaMedica> citas;
+        public const int STOCK_BAJO = 10;
 
         public HospitalService()
             : this(ConexionBDManager.ObtenerInstancia().Pacientes,
                    ConexionBDManager.ObtenerInstancia().Personal,
+                   ConexionBDManager.ObtenerInstancia().Medicamentos,
                    ConexionBDManager.ObtenerInstancia().Citas)
         { }
+
+        public HospitalService(List<Paciente> pacientes, List<PersonalSalud> personal,
+                               List<Medicamento> medicamentos, List<CitaMedica> citas)
+        {
+            this.pacientes = pacientes;
+            this.personal = personal;
+            this.medicamentos = medicamentos;
+            this.citas = citas;
+        }
 
         public HospitalService(
             List<Paciente> pacientes,
@@ -165,6 +178,86 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     "El profesional ya tiene una cita en ese horario.");
             }
             cita.Reprogramar(nueva);
+        }
+
+        // REPORTES
+        public string ReporteCitas()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("CITAS POR ESTADO");
+            foreach (string estado in new[] { "Pendiente", "Atendida", "Cancelada" })
+            {
+                sb.AppendLine("  " + estado.PadRight(12) + citas.Count(c => c.Estado == estado));
+            }
+            sb.AppendLine("  " + "Total".PadRight(12) + citas.Count);
+            sb.AppendLine();
+
+            sb.AppendLine("CITAS PENDIENTES (por fecha)");
+            List<CitaMedica> pendientes = citas
+                .Where(c => c.Estado == "Pendiente")
+                .OrderBy(c => c.FechaHora)
+                .ToList();
+            if (pendientes.Count == 0)
+            {
+                sb.AppendLine("  No hay citas pendientes.");
+            }
+            foreach (CitaMedica c in pendientes)
+            {
+                sb.AppendLine("  " + c.FechaHora.ToString("dd/MM/yyyy HH:mm") + "  "
+                              + c.Paciente.Nombre + " con " + c.Medico.Nombre
+                              + " (" + c.ObtenerModalidad() + ")");
+            }
+            return sb.ToString();
+        }
+
+        public string ReporteAtenciones()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("ATENCIONES REGISTRADAS (más recientes primero)");
+
+            var atenciones = pacientes
+                .SelectMany(p => p.ConsultarHistorial().Select(a => new { Paciente = p, Atencion = a }))
+                .OrderByDescending(x => x.Atencion.FechaAtencion)
+                .ToList();
+
+            if (atenciones.Count == 0)
+            {
+                sb.AppendLine("  No hay atenciones registradas.");
+            }
+            foreach (var x in atenciones)
+            {
+                sb.AppendLine("  " + x.Atencion.FechaAtencion.ToString("dd/MM/yyyy") + "  "
+                              + x.Paciente.Nombre + " - " + x.Atencion.Diagnostico
+                              + " (" + x.Atencion.ResumenReceta() + ")");
+            }
+            sb.AppendLine("  " + "Total".PadRight(12) + atenciones.Count);
+            return sb.ToString();
+        }
+
+        public string ReporteMedicamentos()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("DISPONIBILIDAD DE MEDICAMENTOS");
+            foreach (Medicamento m in medicamentos.OrderBy(x => x.NombreComercial))
+            {
+                string estado = !m.VerificarDisponibilidad() ? "AGOTADO"
+                              : m.StockDisponible <= STOCK_BAJO ? "STOCK BAJO"
+                              : "Disponible";
+                sb.AppendLine("  " + m.NombreComercial.PadRight(26)
+                              + m.StockDisponible.ToString().PadLeft(5) + "   " + estado);
+            }
+            sb.AppendLine();
+            sb.AppendLine("  Agotados    " + medicamentos.Count(m => !m.VerificarDisponibilidad()));
+            sb.AppendLine("  Stock bajo  " + medicamentos.Count(m => m.VerificarDisponibilidad()
+                                                                 && m.StockDisponible <= STOCK_BAJO));
+            return sb.ToString();
+        }
+
+        public string GenerarReporte()
+        {
+            return ReporteCitas() + Environment.NewLine
+                 + ReporteAtenciones() + Environment.NewLine
+                 + ReporteMedicamentos();
         }
     }
 }
