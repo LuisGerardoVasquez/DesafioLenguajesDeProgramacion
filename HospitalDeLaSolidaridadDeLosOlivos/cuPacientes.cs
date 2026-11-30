@@ -12,7 +12,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
 {
     public partial class cuPacientes : UserControl
     {
-        List<Paciente> pacientes = ConexionBDManager.ObtenerInstancia().Pacientes;
         HospitalService servicio = new HospitalService();
 
         public cuPacientes()
@@ -62,14 +61,12 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         {
             try
             {
-                int n = pacientes.Count == 0 ? 1 : pacientes.Max(x => int.Parse(x.IdPersona.Substring(3))) + 1;
-
                 Paciente p = new Paciente(
-                    $"PC-{n:0000}",
+                    servicio.SiguienteIdPaciente(),
                     txtPaciente_Nombre.Text,
                     txtPaciente_DNI.Text,
                     txtPaciente_Telefono.Text,
-                    $"HC-{n:0000}",
+                    servicio.SiguienteHistoriaClinica(),
                     dtpPaciente_Nacimiento.Value,
                     cmbPaciente_Sangre.Text);
 
@@ -83,6 +80,11 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 dtpPaciente_Nacimiento.Value = DateTime.Today;
             }
             catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo registrar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (InvalidOperationException ex)
             {
                 MessageBox.Show(ex.Message, "No se pudo registrar",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);

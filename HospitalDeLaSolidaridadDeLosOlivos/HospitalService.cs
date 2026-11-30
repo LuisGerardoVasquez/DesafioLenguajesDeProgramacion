@@ -102,6 +102,21 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             pacientes.Remove(p);
         }
 
+        private int SiguienteNumeroPaciente()
+        {
+            return pacientes.Count == 0 ? 1 : pacientes.Max(x => int.Parse(x.IdPersona.Substring(3))) + 1;
+        }
+
+        public string SiguienteIdPaciente()
+        {
+            return $"PC-{SiguienteNumeroPaciente():0000}";
+        }
+
+        public string SiguienteHistoriaClinica()
+        {
+            return $"HC-{SiguienteNumeroPaciente():0000}";
+        }
+
         // PERSONAL
         public void RegistrarPersonal(PersonalSalud nuevo)
         {
