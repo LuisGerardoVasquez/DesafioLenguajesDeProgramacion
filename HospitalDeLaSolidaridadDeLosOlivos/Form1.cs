@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.IO;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -77,6 +78,19 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         {
             BotonMenuSeleccionado(btnAtencion);
             CargarModulo(new cuAtencion());
+        }
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            try
+            {
+                ConexionBDManager.ObtenerInstancia().Guardar();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show("No se pudieron guardar los datos en los archivos.",
+                    "Error al guardar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            base.OnFormClosing(e);
         }
     }
 }

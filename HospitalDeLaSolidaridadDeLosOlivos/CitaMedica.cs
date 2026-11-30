@@ -138,6 +138,16 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             FechaHora = nuevaFecha;
         }
 
+        internal void Restaurar(DateTime fechaHora, string estado)
+        {
+            if (estado != "Pendiente" && estado != "Atendida" && estado != "Cancelada")
+            {
+                throw new ArgumentException("El estado de la cita no es válido.");
+            }
+            this.fechaHora = fechaHora;
+            this.estado = estado;
+        }
+
         public abstract string ObtenerModalidad();
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.IO;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -23,8 +24,38 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         // CONSTRUCTOR
         private ConexionBDManager()
         {
-            RutaBaseDatos = "Datos";
+            RutaBaseDatos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos");
 
+            bool cargado = false;
+            if (RepositorioTxt.Existe(RutaBaseDatos))
+            {
+                try
+                {
+                    Pacientes = new List<Paciente>();
+                    Personal = new List<PersonalSalud>();
+                    Medicamentos = new List<Medicamento>();
+                    Citas = new List<CitaMedica>();
+                    RepositorioTxt.Cargar(RutaBaseDatos, Pacientes, Personal, Medicamentos, Citas);
+                    cargado = true;
+                }
+                catch (Exception)
+                {
+                    cargado = false;
+                }
+            }
+
+            if (!cargado)
+            {
+                CargarDatosIniciales();
+            }
+
+            // Se crea la instancia de Hospital
+            Hospital = new Hospital("HS-0001", "Hospital de la Solidaridad de Los Olivos", "Los Olivos, Lima", Personal);
+        }
+
+        // METODOS
+        private void CargarDatosIniciales()
+        {
             Pacientes = new List<Paciente>
             {
                 // Datos iniciales
@@ -96,12 +127,11 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
 
             Pacientes[2].AgregarAtencion(new AtencionMedica("AT-0004", "Control prenatal", "Suplemento vitamínico", DateTime.Today.AddDays(-7)));
             Pacientes[3].AgregarAtencion(new AtencionMedica("AT-0005", "Estrés laboral", "Seguimiento psicológico", DateTime.Today.AddDays(-15)));
-            
-            // Se crea la instancia de Hospital
-            Hospital = new Hospital("HS-0001", "Hospital de la Solidaridad de Los Olivos", "Los Olivos, Lima", Personal);
         }
-
-        // METODOS
+        public void Guardar()
+        {
+            RepositorioTxt.Guardar(RutaBaseDatos, Pacientes, Personal, Medicamentos, Citas);
+        }
         public static ConexionBDManager ObtenerInstancia()
         {
             lock (_lock)

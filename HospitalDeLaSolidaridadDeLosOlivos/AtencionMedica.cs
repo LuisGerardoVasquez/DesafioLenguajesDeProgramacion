@@ -116,5 +116,19 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             }
             return resumen;
         }
+
+        public Dictionary<Medicamento, int> ObtenerReceta()
+        {
+            return new Dictionary<Medicamento, int>(receta);
+        }
+
+        internal void RestaurarReceta(Medicamento medicamento, int cantidad)
+        {
+            if (medicamento == null || cantidad <= 0)
+            {
+                throw new ArgumentException("La receta guardada no es válida.");
+            }
+            receta[medicamento] = cantidad;
+        }
     }
 }
