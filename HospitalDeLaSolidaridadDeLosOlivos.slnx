@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Hospital.Tests/Hospital.Tests.csproj" Id="dfa04609-ccb9-48d7-8bab-e8ad7be53e8a" />
   <Project Path="HospitalDeLaSolidaridadDeLosOlivos/HospitalDeLaSolidaridadDeLosOlivos.csproj" Id="ab1cab3a-1b84-46ce-a133-9c150f83b03e" />
 </Solution>
