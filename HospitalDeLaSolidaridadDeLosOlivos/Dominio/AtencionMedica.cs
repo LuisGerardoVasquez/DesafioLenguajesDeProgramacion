@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -96,6 +99,21 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             }
         }
 
+        public List<KeyValuePair<Medicamento, int>> ObtenerReceta()
+        {
+            return receta.ToList();
+        }
+
+        // Solo se usa al cargar datos guardados: no descuenta stock porque ya estaba descontado
+        internal void RestaurarReceta(Medicamento medicamento, int cantidad)
+        {
+            if (medicamento == null || cantidad <= 0)
+            {
+                throw new ArgumentException("La receta guardada no es válida.");
+            }
+            receta[medicamento] = cantidad;
+        }
+
         public string ResumenReceta()
         {
             if (receta.Count == 0)
@@ -112,20 +130,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 resumen += item.Key.NombreComercial + " x" + item.Value;
             }
             return resumen;
-        }
-
-        public Dictionary<Medicamento, int> ObtenerReceta()
-        {
-            return new Dictionary<Medicamento, int>(receta);
-        }
-
-        internal void RestaurarReceta(Medicamento medicamento, int cantidad)
-        {
-            if (medicamento == null || cantidad <= 0)
-            {
-                throw new ArgumentException("La receta guardada no es válida.");
-            }
-            receta[medicamento] = cantidad;
         }
     }
 }

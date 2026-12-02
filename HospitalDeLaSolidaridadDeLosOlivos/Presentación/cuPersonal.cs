@@ -1,6 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
 using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
@@ -8,7 +14,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     public partial class cuPersonal : UserControl
     {
         List<PersonalSalud> personal = ConexionBDManager.ObtenerInstancia().Personal;
-        HospitalService servicio = new HospitalService();
+        HospitalService servicio = new HospitalService(ConexionBDManager.ObtenerInstancia());
         public cuPersonal()
         {
             InitializeComponent();
@@ -54,16 +60,12 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         {
             try
             {
-                int n = personal.Count == 0 ? 1 : personal.Max(x => int.Parse(x.IdPersona.Substring(3))) + 1;
-                PersonalSalud p = new PersonalSalud(
-                    $"PS-{n:0000}",
+                servicio.RegistrarPersonal(
                     txtPersonal_Nombre.Text,
                     txtPersonal_DNI.Text,
                     txtPersonal_Telefono.Text,
                     txtPersonal_CMP.Text,
                     cmbPersonal_Especialidad.Text);
-
-                servicio.RegistrarPersonal(p);
                 ActualizarTabla();
 
                 txtPersonal_Nombre.Clear();
@@ -79,11 +81,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     "Dato inválido",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
-            }
-            catch (InvalidOperationException ex)
-            {
-                MessageBox.Show(ex.Message, "No se pudo registrar",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception)
             {
@@ -108,7 +105,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 MessageBox.Show("Seleccione un profesional de la tabla.", "Selección inválida",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (InvalidOperationException ex)
+            catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "No se puede eliminar",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);

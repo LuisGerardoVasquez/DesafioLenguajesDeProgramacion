@@ -1,6 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
 using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
@@ -8,6 +13,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     public partial class cuMedicamentos : UserControl
     {
         List<Medicamento> medicamentos = ConexionBDManager.ObtenerInstancia().Medicamentos;
+        HospitalService servicio = new HospitalService(ConexionBDManager.ObtenerInstancia());
 
         public cuMedicamentos()
         {
@@ -50,14 +56,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 string id = dgvMedicamentos.SelectedRows[0].Cells[0].Value.ToString();
-                foreach (Medicamento m in medicamentos)
-                {
-                    if (m.IdMedicamento == id)
-                    {
-                        m.ActualizarStock(cantidad);
-                        break;
-                    }
-                }
+                servicio.AjustarStock(id, cantidad);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)
@@ -82,21 +81,9 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         {
             try
             {
-                int n = medicamentos.Count == 0 ? 1 : medicamentos.Max(x => int.Parse(x.IdMedicamento.Substring(3))) + 1;
-                Medicamento m = new Medicamento(
-                    $"MD-{n:0000}",
+                servicio.RegistrarMedicamento(
                     txtMedicamento_Nombre.Text,
                     (int)nudMedicamento_Cantidad.Value);
-
-                foreach (Medicamento existente in medicamentos)
-                {
-                    if (existente.NombreComercial.ToLower() == m.NombreComercial.ToLower())
-                    {
-                        throw new ArgumentException("Ya existe un medicamento con el mismo nombre.");
-                    }
-                }
-
-                medicamentos.Add(m);
                 ActualizarTabla();
                 txtMedicamento_Nombre.Clear();
                 nudMedicamento_Cantidad.Value = 1;
@@ -126,7 +113,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 string id = dgvMedicamentos.SelectedRows[0].Cells[0].Value.ToString();
-                medicamentos.RemoveAll(m => m.IdMedicamento == id);
+                servicio.EliminarMedicamento(id);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)

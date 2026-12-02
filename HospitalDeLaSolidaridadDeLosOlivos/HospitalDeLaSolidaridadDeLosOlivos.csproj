@@ -46,82 +46,75 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AtencionMedica.cs" />
-    <Compile Include="CitaFactory.cs" />
-    <Compile Include="CitaMedica.cs" />
-    <Compile Include="CitaPresencial.cs" />
-    <Compile Include="CitaTelemedicina.cs" />
-    <Compile Include="ConexionBDManager.cs" />
-    <Compile Include="cuAtencion.cs">
+    <Compile Include="Acceso a datos\ArchivosTxt.cs" />
+    <Compile Include="Dominio\AtencionMedica.cs" />
+    <Compile Include="Dominio\CitaFactory.cs" />
+    <Compile Include="Dominio\CitaMedica.cs" />
+    <Compile Include="Dominio\CitaPresencial.cs" />
+    <Compile Include="Dominio\CitaTelemedicina.cs" />
+    <Compile Include="Acceso a datos\ConexionBDManager.cs" />
+    <Compile Include="Presentación\cuAtencion.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="cuAtencion.Designer.cs">
+    <Compile Include="Presentación\cuAtencion.Designer.cs">
       <DependentUpon>cuAtencion.cs</DependentUpon>
     </Compile>
-    <Compile Include="cuCitas.cs">
+    <Compile Include="Presentación\cuCitas.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="cuCitas.Designer.cs">
+    <Compile Include="Presentación\cuCitas.Designer.cs">
       <DependentUpon>cuCitas.cs</DependentUpon>
     </Compile>
-    <Compile Include="cuMedicamentos.cs">
+    <Compile Include="Presentación\cuMedicamentos.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="cuMedicamentos.Designer.cs">
+    <Compile Include="Presentación\cuMedicamentos.Designer.cs">
       <DependentUpon>cuMedicamentos.cs</DependentUpon>
     </Compile>
-    <Compile Include="cuPacientes.cs">
+    <Compile Include="Presentación\cuPacientes.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="cuPacientes.Designer.cs">
+    <Compile Include="Presentación\cuPacientes.Designer.cs">
       <DependentUpon>cuPacientes.cs</DependentUpon>
     </Compile>
-    <Compile Include="cuPersonal.cs">
+    <Compile Include="Presentación\cuPersonal.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="cuPersonal.Designer.cs">
+    <Compile Include="Presentación\cuPersonal.Designer.cs">
       <DependentUpon>cuPersonal.cs</DependentUpon>
     </Compile>
-    <Compile Include="cuReportes.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="cuReportes.Designer.cs">
-      <DependentUpon>cuReportes.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Form1.cs">
+    <Compile Include="Presentación\cuReportes.cs" />
+    <Compile Include="Presentación\Form1.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
+    <Compile Include="Presentación\Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="Hospital.cs" />
-    <Compile Include="HospitalService.cs" />
-    <Compile Include="Medicamento.cs" />
-    <Compile Include="Paciente.cs" />
-    <Compile Include="Persona.cs" />
-    <Compile Include="PersonalSalud.cs" />
+    <Compile Include="Servicios\HospitalService.cs" />
+    <Compile Include="Acceso a datos\IRepositorioHospital.cs" />
+    <Compile Include="Dominio\Medicamento.cs" />
+    <Compile Include="Dominio\Paciente.cs" />
+    <Compile Include="Dominio\Persona.cs" />
+    <Compile Include="Dominio\PersonalSalud.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="Servicios\ReporteService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="RepositorioTxt.cs" />
-    <EmbeddedResource Include="cuAtencion.resx">
+    <EmbeddedResource Include="Presentación\cuAtencion.resx">
       <DependentUpon>cuAtencion.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="cuCitas.resx">
+    <EmbeddedResource Include="Presentación\cuCitas.resx">
       <DependentUpon>cuCitas.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="cuMedicamentos.resx">
+    <EmbeddedResource Include="Presentación\cuMedicamentos.resx">
       <DependentUpon>cuMedicamentos.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="cuPacientes.resx">
+    <EmbeddedResource Include="Presentación\cuPacientes.resx">
       <DependentUpon>cuPacientes.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="cuPersonal.resx">
+    <EmbeddedResource Include="Presentación\cuPersonal.resx">
       <DependentUpon>cuPersonal.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="cuReportes.resx">
-      <DependentUpon>cuReportes.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form1.resx">
+    <EmbeddedResource Include="Presentación\Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -146,5 +139,6 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

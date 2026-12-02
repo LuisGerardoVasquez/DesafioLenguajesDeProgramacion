@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -63,6 +66,16 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         }
 
         // METODOS
+        // Solo se usa al cargar datos guardados (el DNI ya viene protegido con hash)
+        public static PersonalSalud Restaurar(string id, string nombre, string dniHash, string dniUltimos,
+            string telefono, string cmp, string especialidad, bool disponible)
+        {
+            PersonalSalud p = new PersonalSalud(id, nombre, "00000000", telefono, cmp, especialidad);
+            p.RestaurarDniProtegido(dniHash, dniUltimos);
+            p.ProgramarHorario(disponible);
+            return p;
+        }
+
         public override string ObtenerTipo()
         {
             return "Personal de Salud";

@@ -1,11 +1,19 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
     public partial class cuPacientes : UserControl
     {
-        HospitalService servicio = new HospitalService();
+        List<Paciente> pacientes = ConexionBDManager.ObtenerInstancia().Pacientes;
+        HospitalService servicio = new HospitalService(ConexionBDManager.ObtenerInstancia());
 
         public cuPacientes()
         {
@@ -41,7 +49,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             dgvPacientes.Columns.Add("nacimiento", "Nacimiento");
             dgvPacientes.Columns.Add("sangre", "Sangre");
 
-            foreach (Paciente p in servicio.BuscarPacientes(txtPaciente_Buscar.Text))
+            foreach (Paciente p in pacientes)
             {
                 dgvPacientes.Rows.Add(
                     p.IdPersona, p.NumeroHistoriaClinica, p.Nombre,
@@ -54,16 +62,12 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         {
             try
             {
-                Paciente p = new Paciente(
-                    servicio.SiguienteIdPaciente(),
+                servicio.RegistrarPaciente(
                     txtPaciente_Nombre.Text,
                     txtPaciente_DNI.Text,
                     txtPaciente_Telefono.Text,
-                    servicio.SiguienteHistoriaClinica(),
                     dtpPaciente_Nacimiento.Value,
                     cmbPaciente_Sangre.Text);
-
-                servicio.RegistrarPaciente(p);
                 ActualizarTabla();
 
                 txtPaciente_Nombre.Clear();
@@ -74,12 +78,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(ex.Message, "No se pudo registrar",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            catch (InvalidOperationException ex)
-            {
-                MessageBox.Show(ex.Message, "No se pudo registrar",
+                MessageBox.Show(ex.Message, "Dato inválido",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -100,16 +99,11 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
-            catch (InvalidOperationException ex)
+            catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "No se puede eliminar",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-        }
-
-        private void txtPaciente_Buscar_TextChanged(object sender, EventArgs e)
-        {
-            ActualizarTabla();
         }
     }
 }
