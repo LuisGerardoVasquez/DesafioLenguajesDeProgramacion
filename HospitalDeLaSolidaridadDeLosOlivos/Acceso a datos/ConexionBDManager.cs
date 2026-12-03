@@ -1,56 +1,57 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
-    public sealed class ConexionBDManager
+    public sealed class ConexionBDManager : IRepositorioHospital
     {
         // ATRIBUTOS
         private static ConexionBDManager _instancia;
         private static readonly object _lock = new object();
 
         // PROPIEDADES
-        public Hospital Hospital { get; private set; }
         public string RutaBaseDatos { get; set; }
         public List<Paciente> Pacientes { get; private set; }
         public List<PersonalSalud> Personal { get; private set; }
         public List<Medicamento> Medicamentos { get; private set; }
         public List<CitaMedica> Citas { get; private set; }
+        public string UltimoErrorGuardado { get; private set; }
 
         // CONSTRUCTOR
         private ConexionBDManager()
         {
             RutaBaseDatos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Datos");
+            Pacientes = new List<Paciente>();
+            Personal = new List<PersonalSalud>();
+            Medicamentos = new List<Medicamento>();
+            Citas = new List<CitaMedica>();
 
             bool cargado = false;
-            if (RepositorioTxt.Existe(RutaBaseDatos))
+            if (ArchivosTxt.ExistenDatos(RutaBaseDatos))
             {
                 try
                 {
-                    Pacientes = new List<Paciente>();
-                    Personal = new List<PersonalSalud>();
-                    Medicamentos = new List<Medicamento>();
-                    Citas = new List<CitaMedica>();
-                    RepositorioTxt.Cargar(RutaBaseDatos, Pacientes, Personal, Medicamentos, Citas);
+                    ArchivosTxt.Cargar(RutaBaseDatos, this);
                     cargado = true;
                 }
                 catch (Exception)
                 {
-                    cargado = false;
+                    // Archivos dañados: se conservan con otro nombre y se parte de los datos iniciales
+                    try { ArchivosTxt.RespaldarCarpeta(RutaBaseDatos); } catch (Exception) { }
                 }
             }
-
             if (!cargado)
             {
                 CargarDatosIniciales();
+                Guardar();
             }
-
-            // Se crea la instancia de Hospital
-            Hospital = new Hospital("HS-0001", "Hospital de la Solidaridad de Los Olivos", "Los Olivos, Lima", Personal);
         }
 
-        // METODOS
+        // Datos ficticios para demostraciones y pruebas (nunca datos reales de pacientes)
         private void CargarDatosIniciales()
         {
             Pacientes = new List<Paciente>
@@ -111,7 +112,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 CitaFactory.CrearCita("Presencial",   "CT-0008", Pacientes[7], Personal[2], DateTime.Today.AddDays(4).AddHours(8),  "Control de enfermería")
             };
 
-            // Datos iniciales en Atención
+            // Datos iniciales
             AtencionMedica at1 = new AtencionMedica("AT-0001", "Rinofaringitis aguda", "Reposo e hidratación", DateTime.Today.AddDays(-30));
             at1.GenerarReceta(Medicamentos[0], 2);
             Pacientes[0].AgregarAtencion(at1);
@@ -125,10 +126,23 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             Pacientes[2].AgregarAtencion(new AtencionMedica("AT-0004", "Control prenatal", "Suplemento vitamínico", DateTime.Today.AddDays(-7)));
             Pacientes[3].AgregarAtencion(new AtencionMedica("AT-0005", "Estrés laboral", "Seguimiento psicológico", DateTime.Today.AddDays(-15)));
         }
+
+        // METODOS
+        // Guarda todos los datos en archivos txt. Si falla (disco lleno, sin permisos) no cierra el
+        // programa: deja el mensaje en UltimoErrorGuardado para que la interfaz lo muestre.
         public void Guardar()
         {
-            RepositorioTxt.Guardar(RutaBaseDatos, Pacientes, Personal, Medicamentos, Citas);
+            try
+            {
+                ArchivosTxt.Guardar(RutaBaseDatos, this);
+                UltimoErrorGuardado = null;
+            }
+            catch (Exception ex)
+            {
+                UltimoErrorGuardado = ex.Message;
+            }
         }
+
         public static ConexionBDManager ObtenerInstancia()
         {
             lock (_lock)

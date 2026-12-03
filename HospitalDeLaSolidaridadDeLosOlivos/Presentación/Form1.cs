@@ -1,6 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
 using System.Drawing;
-using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
@@ -10,11 +15,52 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         public Form1()
         {
             InitializeComponent();
+            CrearBotonReportes();
+            FormClosing += Form1_FormClosing;
             //Configuración inicial de la pantalla principal
             CargarModulo(new cuPacientes());
             BotonMenuSeleccionado(btnPacientes);
 
         }
+        // El botón de Reportes se crea por código con el mismo estilo del resto del menú
+        private Button btnReportes;
+
+        private void CrearBotonReportes()
+        {
+            btnReportes = new Button();
+            btnReportes.BackColor = Color.FromArgb(30, 60, 90);
+            btnReportes.FlatStyle = FlatStyle.Flat;
+            btnReportes.FlatAppearance.BorderSize = 0;
+            btnReportes.Font = new Font("Arial", 12F, FontStyle.Regular);
+            btnReportes.ForeColor = Color.White;
+            btnReportes.Location = new Point(0, 350);
+            btnReportes.Name = "btnReportes";
+            btnReportes.Size = new Size(250, 70);
+            btnReportes.Text = "   Reportes";
+            btnReportes.TextAlign = ContentAlignment.MiddleLeft;
+            btnReportes.UseVisualStyleBackColor = false;
+            btnReportes.Click += btnReportes_Click;
+            panelMenu.Controls.Add(btnReportes);
+        }
+
+        private void btnReportes_Click(object sender, EventArgs e)
+        {
+            BotonMenuSeleccionado(btnReportes);
+            CargarModulo(new cuReportes());
+        }
+
+        // Respaldo final: guarda los datos al cerrar y avisa si algún guardado falló
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            ConexionBDManager bd = ConexionBDManager.ObtenerInstancia();
+            bd.Guardar();
+            if (bd.UltimoErrorGuardado != null)
+            {
+                MessageBox.Show("No se pudieron guardar los datos: " + bd.UltimoErrorGuardado,
+                    "Error al guardar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private void CargarModulo(UserControl modulo)
         {
             panelContenido.Controls.Clear();
@@ -72,25 +118,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         {
             BotonMenuSeleccionado(btnAtencion);
             CargarModulo(new cuAtencion());
-        }
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            try
-            {
-                ConexionBDManager.ObtenerInstancia().Guardar();
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                MessageBox.Show("No se pudieron guardar los datos en los archivos.",
-                    "Error al guardar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            base.OnFormClosing(e);
-        }
-
-        private void btnReportes_Click(object sender, EventArgs e)
-        {
-            BotonMenuSeleccionado(btnReportes);
-            CargarModulo(new cuReportes());
         }
     }
 }

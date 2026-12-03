@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -12,8 +15,10 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         protected string nombreCompleto;
         protected string dniProtegido;
         protected string telefono;
-        private const string SAL = "HospitalSolidaridad2026";
-        private string dniEnmascarado;
+        protected string dniUltimos;   // últimos 3 dígitos, solo para mostrar el DNI enmascarado
+
+        // Sal fija de la aplicación para el hash del DNI (Ley N.° 29733: no se guarda el DNI en texto plano)
+        private const string SalDni = "HSLO-2026-";
         
         // CONSTRUCTOR
         protected Persona(string id, string nombre, string dni, string telefono)
@@ -52,12 +57,14 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
 
         public string Dni
         {
+            get { return dniProtegido; }
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
                 {
                     throw new ArgumentException("El DNI es obligatorio.");
                 }
+
                 string limpio = value.Trim();
 
                 if (limpio.Length != 8 || !limpio.All(char.IsDigit))
@@ -65,12 +72,10 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     throw new ArgumentException("El DNI debe tener 8 dígitos numéricos.");
                 }
 
-                dniProtegido = CalcularHash(limpio);
-                dniEnmascarado = "*****" + limpio.Substring(5);
+                dniProtegido = CalcularHash(limpio);   // se guarda solo el hash SHA-256
+                dniUltimos = limpio.Substring(5);
             }
         }
-
-        public string DniHash { get { return dniProtegido; } }
 
         public string Telefono
         {
@@ -94,6 +99,10 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         }
 
         // METODOS
+        public string ObtenerIdentificadorSeguro()
+        {
+            return "*****" + dniUltimos;
+        }
 
         public virtual bool ValidarDatos()
         {
@@ -102,13 +111,17 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 && !string.IsNullOrWhiteSpace(dniProtegido)
                 && !string.IsNullOrWhiteSpace(telefono);
         }
-        public abstract string ObtenerTipo();
+        public string DniUltimosDigitos
+        {
+            get { return dniUltimos; }
+        }
 
+        // Calcula el hash SHA-256 (con sal) de un DNI. Devuelve 64 caracteres hexadecimales.
         public static string CalcularHash(string dni)
         {
             using (SHA256 sha = SHA256.Create())
             {
-                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(SAL + dni));
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(SalDni + dni));
                 StringBuilder sb = new StringBuilder();
                 foreach (byte b in bytes)
                 {
@@ -118,21 +131,21 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             }
         }
 
-        public bool CoincideDni(string dni)
-        {
-            return !string.IsNullOrWhiteSpace(dni) && dniProtegido == CalcularHash(dni.Trim());
-        }
-
-        public string ObtenerIdentificadorSeguro() { return dniEnmascarado; }
-
-        internal void RestaurarDni(string hash, string mascara)
+        // Solo se usa al cargar datos guardados: restaura el hash sin volver a pedir el DNI
+        internal void RestaurarDniProtegido(string hash, string ultimos)
         {
             if (string.IsNullOrWhiteSpace(hash) || hash.Length != 64)
             {
-                throw new ArgumentException("El DNI protegido no es válido.");
+                throw new ArgumentException("El DNI protegido guardado no es válido.");
+            }
+            if (string.IsNullOrWhiteSpace(ultimos) || ultimos.Length != 3)
+            {
+                throw new ArgumentException("Los últimos dígitos del DNI guardados no son válidos.");
             }
             dniProtegido = hash;
-            dniEnmascarado = mascara;
+            dniUltimos = ultimos;
         }
+
+        public abstract string ObtenerTipo();
     }
 }

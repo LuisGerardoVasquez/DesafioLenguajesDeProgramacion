@@ -1,4 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -15,11 +19,25 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         // CONSTRUCTOR
         protected CitaMedica(string id, Paciente paciente, PersonalSalud medico,
                              DateTime fechaHora, string motivo)
+            : this(id, paciente, medico, fechaHora, motivo, true)
+        {
+        }
+
+        // validarFecha = false se usa solo al cargar citas guardadas, que pueden ser de fechas pasadas
+        protected CitaMedica(string id, Paciente paciente, PersonalSalud medico,
+                             DateTime fechaHora, string motivo, bool validarFecha)
         {
             IdCita = id;
             Paciente = paciente;
             Medico = medico;
-            FechaHora = fechaHora;
+            if (validarFecha)
+            {
+                FechaHora = fechaHora;
+            }
+            else
+            {
+                this.fechaHora = NormalizarFecha(fechaHora);
+            }
             Motivo = motivo;
             estado = "Pendiente";
         }
@@ -134,14 +152,14 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             FechaHora = nuevaFecha;
         }
 
-        internal void Restaurar(DateTime fechaHora, string estado)
+        // Solo se usa al cargar datos guardados
+        internal void RestaurarEstado(string nuevoEstado)
         {
-            if (estado != "Pendiente" && estado != "Atendida" && estado != "Cancelada")
+            if (nuevoEstado != "Pendiente" && nuevoEstado != "Atendida" && nuevoEstado != "Cancelada")
             {
-                throw new ArgumentException("El estado de la cita no es válido.");
+                throw new ArgumentException("El estado de la cita guardada no es válido.");
             }
-            this.fechaHora = fechaHora;
-            this.estado = estado;
+            estado = nuevoEstado;
         }
 
         public abstract string ObtenerModalidad();

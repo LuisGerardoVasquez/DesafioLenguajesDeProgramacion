@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
+using System.Drawing;
 using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
@@ -9,9 +13,9 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     public partial class cuCitas : UserControl
     {
         List<CitaMedica> citas = ConexionBDManager.ObtenerInstancia().Citas;
+        HospitalService servicio = new HospitalService(ConexionBDManager.ObtenerInstancia());
         List<Paciente> pacientes = ConexionBDManager.ObtenerInstancia().Pacientes;
         List<PersonalSalud> personal = ConexionBDManager.ObtenerInstancia().Personal;
-        HospitalService servicio = new HospitalService();
         public cuCitas()
         {
             InitializeComponent();
@@ -97,6 +101,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             throw new ArgumentException("No se encontró la cita seleccionada.");
         }
 
+
         // EVENTOS
         private void cmbCita_Filtro_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -121,12 +126,9 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     throw new ArgumentException("Seleccione el tipo de cita.");
                 }
 
-                int n = citas.Count == 0 ? 1 : citas.Max(x => int.Parse(x.IdCita.Substring(3))) + 1;
-                CitaMedica cita = CitaFactory.CrearCita(
-                    cmbCita_Tipo.Text, $"CT-{n:0000}", paciente, medico,
+                servicio.AgendarCita(
+                    cmbCita_Tipo.Text, paciente, medico,
                     dtpCita_FechaHora.Value, txtCita_Motivo.Text);
-
-                servicio.RegistrarCita(cita);
                 ActualizarTabla();
 
                 txtCita_Motivo.Clear();
@@ -136,10 +138,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                 dtpCita_FechaHora.Value = DateTime.Today.AddDays(1).AddHours(9);
             }
             catch (ArgumentException ex)
-            {
-                Aviso(ex.Message, MessageBoxIcon.Warning);
-            }
-            catch (InvalidOperationException ex)
             {
                 Aviso(ex.Message, MessageBoxIcon.Warning);
             }
@@ -165,10 +163,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             {
                 Aviso(ex.Message, MessageBoxIcon.Warning);
             }
-            catch (InvalidOperationException ex)
-            {
-                Aviso(ex.Message, MessageBoxIcon.Warning);
-            }
             catch (Exception)
             {
                 Aviso("Ocurrió un error inesperado.", MessageBoxIcon.Error);
@@ -182,7 +176,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 CitaMedica cita = ObtenerCitaSeleccionada();
-                cita.CancelarCita();
+                servicio.CancelarCita(cita);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)
@@ -204,7 +198,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 CitaMedica cita = ObtenerCitaSeleccionada();
-                if (!cita.ConfirmarCita())
+                if (!servicio.ConfirmarCita(cita))
                 {
                     Aviso("Solo se puede marcar como atendida una cita pendiente.", MessageBoxIcon.Warning);
                 }

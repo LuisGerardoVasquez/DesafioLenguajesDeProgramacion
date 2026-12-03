@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
 {
@@ -69,6 +71,15 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
         }
 
         // METODOS
+        // Solo se usa al cargar datos guardados (el DNI ya viene protegido con hash)
+        public static Paciente Restaurar(string id, string nombre, string dniHash, string dniUltimos,
+            string telefono, string historiaClinica, DateTime nacimiento, string sangre)
+        {
+            Paciente p = new Paciente(id, nombre, "00000000", telefono, historiaClinica, nacimiento, sangre);
+            p.RestaurarDniProtegido(dniHash, dniUltimos);
+            return p;
+        }
+
         public void AgregarAtencion(AtencionMedica atencion)
         {
             if (atencion == null)

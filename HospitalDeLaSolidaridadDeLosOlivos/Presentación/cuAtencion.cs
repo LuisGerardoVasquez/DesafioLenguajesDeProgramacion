@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
+using System.Drawing;
 using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace HospitalDeLaSolidaridadDeLosOlivos
@@ -10,6 +14,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
     {
         List<Paciente> pacientes = ConexionBDManager.ObtenerInstancia().Pacientes;
         List<Medicamento> medicamentos = ConexionBDManager.ObtenerInstancia().Medicamentos;
+        HospitalService servicio = new HospitalService(ConexionBDManager.ObtenerInstancia());
         public cuAtencion()
         {
             InitializeComponent();
@@ -67,23 +72,6 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             MessageBox.Show(mensaje, "Atención médica", MessageBoxButtons.OK, icono);
         }
 
-        private int SiguienteNumeroAtencion()
-        {
-            int mayor = 0;
-            foreach (Paciente p in pacientes)
-            {
-                foreach (AtencionMedica a in p.ConsultarHistorial())
-                {
-                    int numero = int.Parse(a.IdAtencion.Substring(3));
-                    if (numero > mayor)
-                    {
-                        mayor = numero;
-                    }
-                }
-            }
-            return mayor + 1;
-        }
-
         private AtencionMedica ObtenerAtencionSeleccionada()
         {
             Paciente paciente = cmbAtencion_Paciente.SelectedItem as Paciente;
@@ -114,13 +102,10 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
                     throw new ArgumentException("Seleccione un paciente.");
                 }
 
-                AtencionMedica atencion = new AtencionMedica(
-                    $"AT-{SiguienteNumeroAtencion():0000}",
+                servicio.RegistrarAtencion(
+                    paciente,
                     txtAtencion_Diagnostico.Text,
-                    txtAtencion_Tratamiento.Text,
-                    DateTime.Now);
-
-                ConexionBDManager.ObtenerInstancia().Hospital.RegistrarAtencion(paciente, atencion);
+                    txtAtencion_Tratamiento.Text);
                 ActualizarTabla();
                 txtAtencion_Diagnostico.Clear();
                 txtAtencion_Tratamiento.Clear();
@@ -140,7 +125,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             try
             {
                 AtencionMedica atencion = ObtenerAtencionSeleccionada();
-                atencion.RegistrarDiagnostico(txtAtencion_Diagnostico.Text);
+                servicio.RegistrarDiagnostico(atencion, txtAtencion_Diagnostico.Text);
                 ActualizarTabla();
                 txtAtencion_Diagnostico.Clear();
             }
@@ -164,7 +149,7 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             {
                 AtencionMedica atencion = ObtenerAtencionSeleccionada();
                 Medicamento medicamento = cmbAtencion_Medicamento.SelectedItem as Medicamento;
-                atencion.GenerarReceta(medicamento, (int)nudAtencion_Cantidad.Value);
+                servicio.Recetar(atencion, medicamento, (int)nudAtencion_Cantidad.Value);
                 ActualizarTabla();
             }
             catch (ArgumentOutOfRangeException)
