@@ -49,8 +49,13 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             dgvPacientes.Columns.Add("nacimiento", "Nacimiento");
             dgvPacientes.Columns.Add("sangre", "Sangre");
 
+            string texto = txtPaciente_Buscar.Text.Trim().ToLower();
+
             foreach (Paciente p in pacientes)
             {
+
+                if (!p.Nombre.ToLower().Contains(texto))
+                    continue;
                 dgvPacientes.Rows.Add(
                     p.IdPersona, p.NumeroHistoriaClinica, p.Nombre,
                     p.ObtenerIdentificadorSeguro(), p.Telefono,
@@ -103,6 +108,18 @@ namespace HospitalDeLaSolidaridadDeLosOlivos
             {
                 MessageBox.Show(ex.Message, "No se puede eliminar",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnPaciente_Buscar_Click(object sender, EventArgs e)
+        {
+            ActualizarTabla();
+            if (dgvPacientes.Rows.Count == 0 && txtPaciente_Buscar.Text.Trim() != "")
+            {
+                MessageBox.Show("No se encontró ningún paciente registrado con ese nombre.",
+                    "Busqueda", 
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
         }
     }
